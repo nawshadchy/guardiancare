@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GuardianCare — Elder Care Matching</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#f8fafc;--surf:#fff;--bd:#e2e8f0;--txt:#0f172a;--mut:#64748b;--pri:#4f46e5;--prid:#4338ca;--pril:#eef2ff;--ok:#059669;--warn:#d97706;--bad:#dc2626;--sh:0 1px 3px rgba(15,23,42,.08);--r:12px}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;min-height:100vh}
+  .hero{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#a855f7);color:#fff;padding:20px 24px}
+  .hero-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .hero h1{font-size:24px;font-weight:800}.hero p{font-size:13px;opacity:.92}
+  .tabs-w{background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10;box-shadow:var(--sh)}
+  .tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+  .tab{padding:13px 15px;background:none;border:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;font-family:inherit;white-space:nowrap}
+  .tab:hover,.tab.active{color:var(--pri)}.tab.active{border-color:var(--pri)}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 18px 60px}
+  .view.hidden{display:none}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:4px}.sub{font-size:13px;color:var(--mut);margin-bottom:14px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fr{margin-bottom:12px}.fr label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  .fr input,.fr select,.fr textarea{width:100%;padding:9px 12px;border:1.5px solid var(--bd);border-radius:9px;font:inherit;font-size:14px;background:#fff}
+  .fr input:focus,.fr select:focus,.fr textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .hint{font-size:12px;color:var(--mut);margin-top:2px}
+  .need-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+  .need-card{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:2px solid var(--bd);border-radius:10px;cursor:pointer;text-align:left;font:inherit}
+  .need-card.selected{border-color:var(--pri);background:var(--pril)}
+  .need-card .chk{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;color:transparent;font-size:11px;font-weight:700;margin-left:auto}
+  .need-card.selected .chk{background:var(--pri);border-color:var(--pri);color:#fff}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{padding:7px 15px;border:2px solid var(--bd);background:#fff;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+  .pill.selected{border-color:var(--pri);background:var(--pri);color:#fff}
+  .btn{padding:9px 16px;border:none;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+  .btn-p{background:var(--pri);color:#fff}.btn-a{background:var(--ok);color:#fff}.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+  .btn-g{background:#f1f5f9;color:var(--txt)}.btn-d{background:#fee2e2;color:#991b1b}
+  .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .msg{padding:9px 12px;border-radius:9px;margin-top:10px;font-size:13px;font-weight:500}
+  .msg-s{background:#d1fae5;color:#065f46}.msg-e{background:#fee2e2;color:#991b1b}
+  .banner{background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid #c7d2fe;border-radius:14px;padding:16px;margin-bottom:14px}
+  .banner h3{font-size:15px;font-weight:700;color:var(--prid);margin-bottom:4px}
+  .banner p{font-size:13px;color:#4338ca;margin-bottom:8px}
+  .weights{display:flex;flex-wrap:wrap;gap:6px}.weights span{background:#fff;border:1px solid #c7d2fe;color:var(--prid);padding:3px 9px;border-radius:7px;font-size:11px;font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--bd);padding:14px;border-radius:14px;box-shadow:var(--sh)}
+  .stat .n{font-size:24px;font-weight:800;line-height:1.1}.stat .l{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;margin-top:2px}
+  .sbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sbar input,.sbar select{padding:8px 11px;border:1.5px solid var(--bd);border-radius:9px;font:inherit;font-size:13px;background:#fff}
+  .sbar input{flex:1;min-width:150px}
+  .li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd);gap:10px}
+  .li:last-child{border-bottom:none}
+  .li .info{font-size:13px;color:var(--mut);flex:1}.li .info b{color:var(--txt)}
+  .chips{display:inline-flex;gap:4px;margin-left:4px;flex-wrap:wrap}
+  .chip{padding:1px 7px;border-radius:12px;font-size:11px;font-weight:600;background:var(--pril);color:var(--prid)}
+  .fav{background:none;border:none;cursor:pointer;font-size:18px;color:#cbd5e1;padding:2px}.fav.active{color:#ef4444}
+  .match{background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+  .match.top{border-color:var(--pri);background:linear-gradient(180deg,#faf5ff,#fff)}
+  .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .mname{font-size:16px;font-weight:700}.badge-best{font-size:11px;background:#fbbf24;color:#78350f;padding:2px 7px;border-radius:12px;font-weight:700;margin-left:6px}
+  .mloc{font-size:12px;color:var(--mut)}
+  .ring{width:60px;height:60px;flex-shrink:0}.ring svg{width:100%;height:100%}
+  .reasons{list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0;font-size:12px;color:var(--mut)}
+  .bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
+  .bd-l{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:600}.bd-l b{color:var(--pri)}
+  .bd-b{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:2px}.bd-b i{display:block;height:100%;background:var(--pri)}
+  .stars{color:#fbbf24;font-size:13px}.stars .empty{color:#e5e7eb}
+  .b-item{padding:14px;background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px}
+  .b-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .st{font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;text-transform:uppercase;display:inline-block}
+  .st-pending{background:#fef3c7;color:#78350f}.st-confirmed{background:#d1fae5;color:#065f46}.st-rejected{background:#fee2e2;color:#991b1b}.st-completed{background:#dbeafe;color:#1e40af}
+  .lock{font-size:11px;padding:2px 8px;border-radius:12px;font-weight:600;margin-left:4px;display:inline-block}
+  .lock-open{background:#e0e7ff;color:#3730a3}.lock-closed{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+  .edit-b{display:none;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;margin-bottom:12px}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal-bg.hidden{display:none}
+  .modal{background:#fff;border-radius:14px;padding:20px;max-width:460px;width:100%;box-shadow:0 10px 25px rgba(0,0,0,.15);max-height:90vh;overflow-y:auto}
+  .modal h3{font-size:17px;margin-bottom:6px}.modal .sub{margin-bottom:12px}
+  .m-acts{display:flex;gap:8px;margin-top:8px}.m-acts .btn{flex:1;justify-content:center}
+  .star-in{display:flex;gap:4px;font-size:30px;margin-bottom:8px;cursor:pointer;user-select:none}
+  .star-in span{color:#e5e7eb}.star-in span.on{color:#fbbf24}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .empty{text-align:center;color:var(--mut);padding:22px 14px;font-size:13px}
+  .agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .asec{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px}
+  .asec h3{font-size:14px;font-weight:700;margin-bottom:10px}
+  .arow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px;gap:8px}.arow:last-child{border-bottom:none}
+  body:not(.admin-in) .adm{display:none!important}
+  @media(max-width:768px){.g2,.agrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="logo">🛡️</div>
+    <div>
+      <h1>GuardianCare</h1>
+      <p>Self-Registration · Preferred-Location AI Matching · 30-Min Caregiver Window · Admin Control After 30m</p>
+    </div>
+    <div id="adminBadge" style="margin-left:auto"></div>
+  </div>
+</header>
+
+<div class="tabs-w">
+  <div class="tabs">
+    <button class="tab active" data-tab="home">Home</button>
+    <button class="tab" data-tab="elder">Elder Registration</button>
+    <button class="tab" data-tab="caregiver">Caregiver Registration</button>
+    <button class="tab" data-tab="matches">Match Results</button>
+    <button class="tab" data-tab="bookings">Booking Requests</button>
+    <button class="tab" data-tab="admin">Admin</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <div id="home" class="view">
+    <div class="banner">
+      <h3>🤖 AI Matching by Preferred Location — 7-Factor Weighted Scoring</h3>
+      <p>Elders & Caregivers can self-register. Matching ranks caregivers closest to the elder's preferred location.</p>
+      <div class="weights">
+        <span>Skills 25%</span><span>Preferred Location 20%</span><span>Rating 15%</span>
+        <span>Languages 10%</span><span>Rate 10%</span><span>Availability 10%</span><span>Verified 10%</span>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h2>👴 Registered Elders</h2>
+      <div id="elderList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧑‍⚕️ Registered Caregivers</h2>
+      <div class="sbar">
+        <input id="searchText" placeholder="🔍 Search name, skill, or location..." oninput="filterCaregivers()" />
+        <select id="filterSkill" onchange="filterCaregivers()">
+          <option value="">All skills</option>
+          <option value="dementia">Dementia Care</option>
+          <option value="mobility">Mobility Help</option>
+          <option value="nursing">Medical Nursing</option>
+          <option value="physio">Physiotherapy</option>
+        </select>
+        <select id="filterRating" onchange="filterCaregivers()">
+          <option value="">Any rating</option>
+          <option value="4">4★ & up</option>
+          <option value="3">3★ & up</option>
+        </select>
+      </div>
+      <div id="caregiverList"></div>
+    </div>
+  </div>
+
+  <!-- ELDER SELF-REGISTRATION -->
+  <div id="elder" class="view hidden">
+    <div class="card">
+      <h2>👴 Elder Self-Registration</h2>
+      <p class="sub">Anyone can register an elder here. Editing/deleting saved profiles is Admin-only.</p>
+      <div id="elderEditBanner" class="edit-b"></div>
+
+      <div class="g2">
+        <div class="fr"><label>Elder Name *</label><input id="e_name" placeholder="Rahim Uddin" /></div>
+        <div class="fr"><label>Age</label><input id="e_age" type="number" placeholder="72" /></div>
+      </div>
+
+      <div class="g2">
+        <div class="fr">
+          <label>Preferred Location *</label>
+          <input id="e_location" list="area-options" placeholder="e.g., Dhanmondi, Sylhet, Cox's Bazar..." autocomplete="off" />
+          <div class="hint">All 64 Bangladesh districts & Dhaka/Chattogram thanas included</div>
+        </div>
+        <div class="fr">
+          <label>Preferred Hours</label>
+          <select id="e_hours">
+            <option value="">Any time</option>
+            <option>morning</option><option>afternoon</option><option>evening</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fr">
+        <label>Care Needs *</label>
+        <div class="need-grid" id="elderNeeds"></div>
+      </div>
+
+      <div class="fr">
+        <label>Languages Spoken</label>
+        <div class="pills" id="elderLangs"></div>
+      </div>
+
+      <div class="fr" style="margin-top:12px;font-weight:700;font-size:12px;color:var(--mut)">🚨 EMERGENCY CONTACT</div>
+      <div class="g2">
+        <div class="fr"><label>Contact Name</label><input id="e_emergency_contact" placeholder="Family member name" /></div>
+        <div class="fr"><label>Phone Number</label><input id="e_emergency_phone" placeholder="+880 1XXX-XXXXXX" /></div>
+      </div>
+
+      <div class="acts">
+        <button id="saveElderBtn" class="btn btn-p" onclick="saveElder()">💾 Register Elder</button>
+        <button id="cancelElderEditBtn" class="btn btn-g adm" style="display:none" onclick="cancelElderEdit()">Cancel Edit</button>
+        <button class="btn btn-a" onclick="findMatches()">🔍 Find Best Caregivers</button>
+      </div>
+      <div id="elderMsg"></div>
+    </div>
+  </div>
+
+  <!-- CAREGIVER SELF-REGISTRATION -->
+  <div id="caregiver" class="view hidden">
+    <div class="card">
+      <h2>🧑‍⚕️ Caregiver Self-Registration</h2>
+      <p class="sub">Anyone can register as a caregiver here. Editing/deleting saved profiles is Admin-only.</p>
+      <div id="caregiverEditBanner" class="edit-b"></div>
+
+      <div class="g2">
+        <div class="fr"><label>Caregiver Name *</label><input id="c_name" placeholder="Salma Khatun" /></div>
+        <div class="fr"><label>Hourly Rate (BDT 45–60) *</label><input id="c_rate" type="number" placeholder="50" min="45" max="60" /></div>
+      </div>
+
+      <div class="fr">
+        <label>Service Location *</label>
+        <input id="c_location" list="area-options" placeholder="e.g., Dhanmondi, Gulshan, Uttara..." autocomplete="off" />
+        <div class="hint">Matched against elder's preferred location</div>
+      </div>
+
+      <div class="fr">
+        <label>Skills *</label>
+        <div class="need-grid" id="caregiverSkills"></div>
+      </div>
+
+      <div class="fr">
+        <label>Languages Spoken</label>
+        <div class="pills" id="caregiverLangs"></div>
+      </div>
+
+      <div class="g2">
+        <div class="fr">
+          <label>Availability</label>
+          <select id="c_avail">
+            <option value="">Any time</option>
+            <option>morning</option><option>afternoon</option><option>evening</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label>Credentials Verified?</label>
+          <select id="c_verified"><option value="0">No</option><option value="1">Yes</option></select>
+        </div>
+      </div>
+
+      <div class="acts">
+        <button id="saveCaregiverBtn" class="btn btn-p" onclick="saveCaregiver()">💾 Register Caregiver</button>
+        <button id="cancelCaregiverEditBtn" class="btn btn-g adm" style="display:none" onclick="cancelCaregiverEdit()">Cancel Edit</button>
+      </div>
+      <div id="caregiverMsg"></div>
+    </div>
+  </div>
+
+  <!-- MATCHES -->
+  <div id="matches" class="view hidden">
+    <div class="card">
+      <h2>🔍 AI Match Results (Preferred Location)</h2>
+      <p class="sub">Select an elder to rank caregivers by proximity to their preferred location + 6 other factors</p>
+      <div class="fr">
+        <label>Select an Elder</label>
+        <select id="matchElderSelect" onchange="loadMatchesForElder()"></select>
+      </div>
+      <div class="acts" style="margin-bottom:12px">
+        <button class="btn btn-a btn-sm" onclick="exportMatches()">📥 Export to CSV</button>
+      </div>
+      <div id="matchResults"></div>
+    </div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div id="bookings" class="view hidden">
+    <div class="card">
+      <h2>📨 Booking Requests Sent to Caregivers</h2>
+      <p class="sub">Caregivers have <b>30 minutes</b> to Accept/Decline/Complete a request. After 30 minutes, <b>only Admin</b> can control booked information.</p>
+
+      <div class="sbar">
+        <select id="bFilterCaregiver" onchange="loadBookings()"><option value="">All Caregivers</option></select>
+        <select id="bFilterStatus" onchange="loadBookings()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="rejected">Rejected</option>
+          <option value="completed">Completed</option>
+        </select>
+        <button class="btn btn-sm btn-g" onclick="loadBookings()">🔄 Refresh</button>
+      </div>
+      <div id="bookingList"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="admin" class="view hidden">
+    <div class="stats" id="adminStats"></div>
+    <div class="agrid">
+      <div class="asec"><h3>⭐ Top Rated Caregivers</h3><div id="topCaregivers"></div></div>
+      <div class="asec"><h3>📅 Recent Bookings</h3><div id="recentBookings"></div></div>
+      <div class="asec" style="grid-column:1/-1"><h3>💬 Recent Reviews</h3><div id="recentReviews"></div></div>
+    </div>
+  </div>
+
+</main>
+
+<datalist id="area-options"></datalist>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="modal-bg hidden" onclick="if(event.target.id==='reviewModal')closeReviewModal()">
+  <div class="modal">
+    <h3>⭐ Rate Caregiver</h3>
+    <p class="sub" id="reviewCaregiverName"></p>
+    <div class="star-in" id="starInput">
+      <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+    </div>
+    <textarea id="reviewComment" class="fr" style="width:100%;min-height:70px" placeholder="Optional comment..."></textarea>
+    <div class="m-acts">
+      <button class="btn btn-p" onclick="submitReview()">Submit Review</button>
+      <button class="btn btn-g" onclick="closeReviewModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Request Modal -->
+<div id="bookingModal" class="modal-bg hidden" onclick="if(event.target.id==='bookingModal')closeBookingModal()">
+  <div class="modal">
+    <h3>📨 Send Request to Caregiver</h3>
+    <p class="sub" id="bookingCaregiverName"></p>
+    <div class="fr"><label>Care Date *</label><input id="bookingDate" type="date" /></div>
+    <div class="fr"><label>Notes for Caregiver</label><textarea id="bookingNotes" style="width:100%;min-height:70px" placeholder="Care instructions, address hints, timing..."></textarea></div>
+    <div class="m-acts">
+      <button class="btn btn-p" onclick="submitBooking()">Send Request</button>
+      <button class="btn btn-g" onclick="closeBookingModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Edit Booking Modal -->
+<div id="editBookingModal" class="modal-bg hidden" onclick="if(event.target.id==='editBookingModal')closeEditBookingModal()">
+  <div class="modal">
+    <h3>✏️ Admin Control — Edit Booked Info</h3>
+    <p class="sub" id="editBookingSub"></p>
+    <div class="g2">
+      <div class="fr"><label>Booking Date</label><input id="eb_date" type="date" /></div>
+      <div class="fr"><label>Status</label>
+        <select id="eb_status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="rejected">Rejected</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fr"><label>Reassign Elder</label><select id="eb_elder"></select></div>
+      <div class="fr"><label>Reassign Caregiver</label><select id="eb_caregiver"></select></div>
+    </div>
+    <div class="fr"><label>Notes</label><textarea id="eb_notes" style="width:100%;min-height:60px"></textarea></div>
+    <div class="m-acts">
+      <button class="btn btn-p" onclick="submitEditBooking()">Save Changes</button>
+      <button class="btn btn-g" onclick="closeEditBookingModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div id="loginModal" class="modal-bg hidden" onclick="if(event.target.id==='loginModal')closeLoginModal()">
+  <div class="modal">
+    <h3>🔐 Admin Login</h3>
+    <input id="adminPassword" type="password" class="fr" style="width:100%" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()" />
+    <div class="m-acts">
+      <button class="btn btn-p" onclick="adminLogin()">Login</button>
+      <button class="btn btn-g" onclick="closeLoginModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api';
+let lastElderId = null, currentFavorites = new Set();
+let pendingReview = { caregiverId: null, elderId: null, rating: 0 };
+let pendingBooking = { caregiverId: null, elderId: null };
+let editingElderId = null, editingCaregiverId = null, editingBookingId = null;
+let isAdmin = !!localStorage.getItem('gc_admin_token');
+
+// Admin Auth UI
+function updateAdminUI() {
+  document.body.classList.toggle('admin-in', isAdmin);
+  const b = document.getElementById('adminBadge');
+  b.innerHTML = isAdmin
+    ? `<span style="background:rgba(255,255,255,.25);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">👑 Admin</span> <button onclick="adminLogout()" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-left:5px">Logout</button>`
+    : `<button onclick="openLoginModal()" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">🔐 Admin Login</button>`;
+}
+function openLoginModal() { document.getElementById('adminPassword').value=''; document.getElementById('loginModal').classList.remove('hidden'); }
+function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+async function adminLogin() {
+  const password = document.getElementById('adminPassword').value;
+  const res = await fetch(API + '/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password}) });
+  const d = await res.json();
+  if (!res.ok) return showToast('❌ ' + d.error);
+  localStorage.setItem('gc_admin_token', d.token); isAdmin = true;
+  closeLoginModal(); updateAdminUI(); showToast('✅ Admin logged in'); loadHome();
+}
+function adminLogout() {
+  localStorage.removeItem('gc_admin_token'); isAdmin = false;
+  editingElderId = editingCaregiverId = null; updateAdminUI(); updateElderEditUI(); updateCaregiverEditUI();
+  showToast('Logged out'); loadHome();
+}
+
+// Helpers
+const esc = s => (s || '').toString().replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+async function api(method, path, body) {
+  const token = localStorage.getItem('gc_admin_token');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['X-Admin-Token'] = token;
+  const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 403) { localStorage.removeItem('gc_admin_token'); isAdmin = false; updateAdminUI(); }
+  return res.json();
+}
+function showMsg(id, txt, type) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<div class="msg msg-${type==='success'?'s':'e'}">${esc(txt)}</div>`;
+  if (type === 'success') setTimeout(() => el.innerHTML='', 4000);
+}
+function showToast(txt) {
+  const t = document.getElementById('toast'); t.textContent = txt; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+function scoreRing(score) {
+  const col = score >= 70 ? '#059669' : score >= 40 ? '#d97706' : '#dc2626';
+  return `<div class="ring"><svg viewBox="0 0 36 36"><path stroke="#e5e7eb" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/><path stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${score},100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/><text x="18" y="20" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">${score}%</text></svg></div>`;
+}
+const stars = avg => !avg ? `<span class="stars">${'<span class="empty">★</span>'.repeat(5)}</span>` : `<span class="stars">${'★'.repeat(Math.round(avg))}${'<span class="empty">★</span>'.repeat(5-Math.round(avg))}</span>`;
+const chips = csv => csv ? `<span class="chips">${csv.split(',').filter(Boolean).map(v=>`<span class="chip">${esc(v.trim())}</span>`).join('')}</span>` : '';
+
+// Constants & Render Selectors
+const NEEDS = [
+  { id:'dementia', label:'Dementia Care', desc:'Memory support & supervision' },
+  { id:'mobility', label:'Mobility Help', desc:'Walking, transfers, safety' },
+  { id:'nursing', label:'Medical Nursing', desc:'Wounds, injections, vitals' },
+  { id:'physio', label:'Physiotherapy', desc:'Recovery & rehabilitation' }
+];
+const LANGS = [{ id:'bn', label:'বাংলা' }, { id:'en', label:'English' }];
+
+function renderNeeds(id) {
+  const el = document.getElementById(id);
+  el.innerHTML = NEEDS.map(n => `<button type="button" class="need-card" data-value="${n.id}"><div><b style="font-size:13px">${n.label}</b><div class="hint">${n.desc}</div></div><div class="chk">✓</div></button>`).join('');
+  el.querySelectorAll('.need-card').forEach(c => c.onclick = () => c.classList.toggle('selected'));
+}
+function renderLangs(id) {
+  const el = document.getElementById(id);
+  el.innerHTML = LANGS.map(l => `<button type="button" class="pill" data-value="${l.id}">${l.label}</button>`).join('');
+  el.querySelectorAll('.pill').forEach(p => p.onclick = () => p.classList.toggle('selected'));
+}
+const getSelected = id => [...document.querySelectorAll(`#${id} .selected`)].map(e => e.dataset.value).join(',');
+
+// Edit Mode UI
+function updateElderEditUI() {
+  const b = document.getElementById('elderEditBanner'), sb = document.getElementById('saveElderBtn'), cb = document.getElementById('cancelElderEditBtn');
+  if (editingElderId) { b.style.display='block'; b.textContent=`✏️ Editing Elder #${editingElderId} — click Update Elder`; sb.textContent='💾 Update Elder'; cb.style.display='inline-flex'; }
+  else { b.style.display='none'; sb.textContent='💾 Register Elder'; cb.style.display='none'; }
+}
+function updateCaregiverEditUI() {
+  const b = document.getElementById('caregiverEditBanner'), sb = document.getElementById('saveCaregiverBtn'), cb = document.getElementById('cancelCaregiverEditBtn');
+  if (editingCaregiverId) { b.style.display='block'; b.textContent=`✏️ Editing Caregiver #${editingCaregiverId} — click Update Caregiver`; sb.textContent='💾 Update Caregiver'; cb.style.display='inline-flex'; }
+  else { b.style.display='none'; sb.textContent='💾 Register Caregiver'; cb.style.display='none'; }
+}
+function resetElderForm() {
+  ['e_name','e_age','e_location','e_emergency_contact','e_emergency_phone'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('e_hours').value='';
+  document.querySelectorAll('#elderNeeds .selected,#elderLangs .selected').forEach(e=>e.classList.remove('selected'));
+}
+function resetCaregiverForm() {
+  ['c_name','c_location','c_rate'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('c_avail').value=''; document.getElementById('c_verified').value='0';
+  document.querySelectorAll('#caregiverSkills .selected,#caregiverLangs .selected').forEach(e=>e.classList.remove('selected'));
+}
+function cancelElderEdit() { editingElderId=null; resetElderForm(); updateElderEditUI(); }
+function cancelCaregiverEdit() { editingCaregiverId=null; resetCaregiverForm(); updateCaregiverEditUI(); }
+
+async function editElder(id) {
+  if (!isAdmin) return openLoginModal();
+  const list = await api('GET','/elders'); const e = list.find(x=>x.id===id); if(!e) return;
+  editingElderId = id; lastElderId = id; await loadFavorites();
+  document.querySelector('.tab[data-tab="elder"]').click();
+  document.getElementById('e_name').value = e.name||''; document.getElementById('e_age').value = e.age||'';
+  document.getElementById('e_location').value = e.location||''; document.getElementById('e_hours').value = e.preferred_hours||'';
+  document.getElementById('e_emergency_contact').value = e.emergency_contact||''; document.getElementById('e_emergency_phone').value = e.emergency_phone||'';
+  const needs = (e.care_needs||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#elderNeeds .need-card').forEach(c=>c.classList.toggle('selected', needs.includes(c.dataset.value)));
+  const langs = (e.languages||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#elderLangs .pill').forEach(p=>p.classList.toggle('selected', langs.includes(p.dataset.value)));
+  updateElderEditUI(); window.scrollTo({top:0,behavior:'smooth'}); showToast(`✏️ Editing ${e.name}`);
+}
+
+async function editCaregiver(id) {
+  if (!isAdmin) return openLoginModal();
+  const list = await api('GET','/caregivers'); const c = list.find(x=>x.id===id); if(!c) return;
+  editingCaregiverId = id; document.querySelector('.tab[data-tab="caregiver"]').click();
+  document.getElementById('c_name').value = c.name||''; document.getElementById('c_location').value = c.location||'';
+  document.getElementById('c_rate').value = c.hourly_rate||''; document.getElementById('c_avail').value = c.availability||'';
+  document.getElementById('c_verified').value = c.verified?'1':'0';
+  const skills = (c.skills||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#caregiverSkills .need-card').forEach(card=>card.classList.toggle('selected', skills.includes(card.dataset.value)));
+  const langs = (c.languages||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#caregiverLangs .pill').forEach(p=>p.classList.toggle('selected', langs.includes(p.dataset.value)));
+  updateCaregiverEditUI(); window.scrollTo({top:0,behavior:'smooth'}); showToast(`✏️ Editing ${c.name}`);
+}
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+    tab.classList.add('active'); document.getElementById(tab.dataset.tab).classList.remove('hidden');
+    if (tab.dataset.tab === 'home') loadHome();
+    if (tab.dataset.tab === 'matches') loadElderDropdown();
+    if (tab.dataset.tab === 'bookings') loadBookings();
+    if (tab.dataset.tab === 'admin') loadAdmin();
+  };
+});
+
+// Load Areas
+async function loadAreas() {
+  const areas = await api('GET','/areas');
+  document.getElementById('area-options').innerHTML = areas.map(a=>`<option value="${esc(a.name)}">${esc(a.city)}</option>`).join('');
+}
+
+// Save Elder (Public register or Admin update)
+async function saveElder() {
+  const name = document.getElementById('e_name').value.trim();
+  const location = document.getElementById('e_location').value.trim();
+  if (!name) return showMsg('elderMsg','Name is required','error');
+  if (!location) return showMsg('elderMsg','Preferred Location is required','error');
+  const needs = getSelected('elderNeeds');
+  if (!needs) return showMsg('elderMsg','Select at least one care need','error');
+  const payload = {
+    name, age: +document.getElementById('e_age').value||null, location,
+    care_needs: needs, languages: getSelected('elderLangs'),
+    preferred_hours: document.getElementById('e_hours').value,
+    emergency_contact: document.getElementById('e_emergency_contact').value,
+    emergency_phone: document.getElementById('e_emergency_phone').value
+  };
+  const res = editingElderId ? await api('PUT', `/elders/${editingElderId}`, payload) : await api('POST','/elders', payload);
+  if (res.error) return showMsg('elderMsg', res.error, 'error');
+  const wasEdit = !!editingElderId;
+  lastElderId = res.id; editingElderId = null; resetElderForm(); updateElderEditUI(); await loadFavorites();
+  showMsg('elderMsg', wasEdit ? `✓ Updated ${res.name}` : `✓ Registered ${res.name} at ${res.location}`, 'success');
+  loadHome();
+}
+
+// Save Caregiver (Public register or Admin update)
+async function saveCaregiver() {
+  const name = document.getElementById('c_name').value.trim();
+  const location = document.getElementById('c_location').value.trim();
+  if (!name) return showMsg('caregiverMsg','Name is required','error');
+  if (!location) return showMsg('caregiverMsg','Location is required','error');
+  const skills = getSelected('caregiverSkills');
+  if (!skills) return showMsg('caregiverMsg','Select at least one skill','error');
+  const payload = {
+    name, location, skills, languages: getSelected('caregiverLangs'),
+    hourly_rate: +document.getElementById('c_rate').value || null,
+    availability: document.getElementById('c_avail').value,
+    verified: document.getElementById('c_verified').value === '1'
+  };
+  const res = editingCaregiverId ? await api('PUT', `/caregivers/${editingCaregiverId}`, payload) : await api('POST','/caregivers', payload);
+  if (res.error) return showMsg('caregiverMsg', res.error, 'error');
+  const wasEdit = !!editingCaregiverId;
+  editingCaregiverId = null; resetCaregiverForm(); updateCaregiverEditUI();
+  showMsg('caregiverMsg', wasEdit ? `✓ Updated ${res.name}` : `✓ Registered ${res.name} at ${res.location}`, 'success');
+  loadHome();
+}
+
+// Matches
+async function findMatches() {
+  if (!lastElderId) { const elders = await api('GET','/elders'); if (!elders.length) return showToast('Register an Elder first'); lastElderId = elders[0].id; }
+  document.querySelector('.tab[data-tab="matches"]').click();
+  const sel = document.getElementById('matchElderSelect');
+  if (sel.querySelector(`option[value="${lastElderId}"]`)) { sel.value = lastElderId; await loadMatchesForElder(); }
+}
+async function loadElderDropdown() {
+  const elders = await api('GET','/elders');
+  const sel = document.getElementById('matchElderSelect');
+  sel.innerHTML = elders.length ? elders.map(e=>`<option value="${e.id}">${esc(e.name)} (📍 ${esc(e.location||'—')})</option>`).join('') : '<option value="">No elders yet</option>';
+  if (lastElderId && elders.find(e=>e.id===lastElderId)) sel.value = lastElderId;
+  if (sel.value) await loadMatchesForElder();
+}
+async function loadMatchesForElder() {
+  const id = +document.getElementById('matchElderSelect').value, out = document.getElementById('matchResults');
+  if (!id) { out.innerHTML=''; return; }
+  const data = await api('GET','/match/'+id);
+  if (data.error || !data.matches.length) { out.innerHTML = `<div class="empty">${esc(data.error||'No caregivers found')}</div>`; return; }
+  out.innerHTML = `
+    <div class="sub">Matches for <b style="color:var(--txt)">${esc(data.elder.name)}</b> · Preferred Location: 📍 <b>${esc(data.elder.location)}</b> · Needs: <b>${esc(data.elder.care_needs)}</b></div>
+    ${data.matches.map((m,i)=>`
+      <div class="match ${i===0?'top':''}">
+        <div class="mh">
+          <div>
+            <div class="mname">${i===0?'🏆 ':''}${esc(m.caregiverName)}${i===0?'<span class="badge-best">Best Match</span>':''}</div>
+            <div class="mloc">📍 ${esc(m.caregiverLocation)}${m.avgRating?' · '+stars(m.avgRating)+` <span class="sub">${m.avgRating.toFixed(1)} (${m.ratingCount})</span>`:''}</div>
+          </div>
+          ${scoreRing(m.score)}
+        </div>
+        <ul class="reasons">${m.reasoning.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+        <div class="acts" style="margin:8px 0">
+          <button class="btn btn-sm" style="background:#fef3c7;color:#78350f" onclick="openReviewModal(${m.caregiverId},'${esc(m.caregiverName)}')">⭐ Rate</button>
+          <button class="btn btn-sm btn-p" onclick="openBookingModal(${m.caregiverId},'${esc(m.caregiverName)}')">📨 Request Caregiver</button>
+        </div>
+        <div class="bd">
+          ${['distance','skills','languages','rate','availability','verified','rating'].map(k=>`
+            <div><div class="bd-l"><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${m.breakdown[k]}%</b></div><div class="bd-b"><i style="width:${m.breakdown[k]}%"></i></div></div>`).join('')}
+        </div>
+      </div>`).join('')}`;
+}
+function exportMatches() {
+  const id = document.getElementById('matchElderSelect').value;
+  if (!id) return showToast('Select an elder first');
+  window.open(`/api/match/${id}/export`,'_blank'); showToast('📥 CSV downloaded');
+}
+
+// Reviews
+function openReviewModal(cid, cname) {
+  if (!lastElderId) return showToast('Select an elder first');
+  pendingReview = { caregiverId: cid, elderId: lastElderId, rating: 0 };
+  document.getElementById('reviewCaregiverName').textContent = `Rating ${cname}`;
+  document.getElementById('reviewComment').value = '';
+  document.querySelectorAll('#starInput span').forEach(s=>s.classList.remove('on'));
+  document.getElementById('reviewModal').classList.remove('hidden');
+}
+function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); }
+function setRating(v) { pendingReview.rating=v; document.querySelectorAll('#starInput span').forEach(s=>s.classList.toggle('on', +s.dataset.v<=v)); }
+document.querySelectorAll('#starInput span').forEach(s=>s.onclick=()=>setRating(+s.dataset.v));
+async function submitReview() {
+  if (!pendingReview.rating) return showToast('Select stars first');
+  await api('POST','/reviews',{ caregiver_id:pendingReview.caregiverId, elder_id:pendingReview.elderId, rating:pendingReview.rating, comment:document.getElementById('reviewComment').value });
+  closeReviewModal(); showToast('⭐ Review submitted'); await filterCaregivers(); await loadMatchesForElder();
+}
+
+// Bookings
+function openBookingModal(cid, cname) {
+  if (!lastElderId) return showToast('Select an elder first');
+  pendingBooking = { caregiverId: cid, elderId: lastElderId };
+  document.getElementById('bookingCaregiverName').textContent = `Send care request to ${cname}`;
+  document.getElementById('bookingDate').value = ''; document.getElementById('bookingNotes').value = '';
+  document.getElementById('bookingModal').classList.remove('hidden');
+}
+function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); }
+async function submitBooking() {
+  const date = document.getElementById('bookingDate').value;
+  if (!date) return showToast('Choose a date');
+  const res = await api('POST','/bookings',{ elder_id:pendingBooking.elderId, caregiver_id:pendingBooking.caregiverId, booking_date:date, notes:document.getElementById('bookingNotes').value });
+  if (res.error) return showToast('❌ '+res.error);
+  closeBookingModal(); showToast('📨 Request sent to caregiver (30m window started)');
+  loadBookings(); loadHome();
+}
+
+async function loadBookings() {
+  const cgFilter = document.getElementById('bFilterCaregiver'), stFilter = document.getElementById('bFilterStatus');
+  const [caregivers, list] = await Promise.all([
+    api('GET','/caregivers'),
+    api('GET','/bookings?' + new URLSearchParams({ ...(cgFilter.value?{caregiver_id:cgFilter.value}:{}), ...(stFilter.value?{status:stFilter.value}:{}) }))
+  ]);
+  if (cgFilter.options.length <= 1) {
+    cgFilter.innerHTML = '<option value="">All Caregivers</option>' + caregivers.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.location||'')})</option>`).join('');
+  }
+  const el = document.getElementById('bookingList');
+  if (!list.length) { el.innerHTML = `<div class="empty">No booking requests yet.</div>`; return; }
+  el.innerHTML = list.map(b=>{
+    const locked = b.locked_for_non_admin;
+    const lockBadge = locked
+      ? `<span class="lock lock-closed">🔒 Admin Only (30m expired)</span>`
+      : `<span class="lock lock-open">⏳ ${b.minutes_left}m left (Caregiver window)</span>`;
+    const canNonAdminAct = !locked && b.status !== 'rejected' && b.status !== 'completed';
+    return `
+      <div class="b-item">
+        <div class="b-row">
+          <div>
+            <div style="font-weight:700;font-size:15px">👴 ${esc(b.elder_name)} → 🧑‍⚕️ ${esc(b.caregiver_name)}</div>
+            <div class="sub" style="margin:2px 0 0">📅 ${esc(b.booking_date)} · Elder Location: 📍 ${esc(b.elder_location||'—')}${b.emergency_contact?' · 🚨 '+esc(b.emergency_contact)+' '+esc(b.emergency_phone||''):''}</div>
+            ${b.notes?`<div class="sub" style="margin-top:4px">📝 ${esc(b.notes)}</div>`:''}
+            <div style="margin-top:6px">
+              <span class="st st-${b.status}">${b.status}</span> ${lockBadge}
+            </div>
+          </div>
+        </div>
+        <div class="acts" style="margin-top:8px">
+          ${canNonAdminAct ? `
+            ${b.status==='pending'?`
+              <button class="btn btn-sm btn-a" onclick="updateBooking(${b.id},'confirmed')">✓ Accept Request</button>
+              <button class="btn btn-sm btn-d" onclick="updateBooking(${b.id},'rejected')">✗ Decline</button>`:''}
+            ${b.status==='confirmed'?`
+              <button class="btn btn-sm btn-a" onclick="updateBooking(${b.id},'completed')">✓ Mark Completed</button>
+              <button class="btn btn-sm" style="background:#fef3c7;color:#78350f" onclick="openReviewModal(${b.caregiver_id},'${esc(b.caregiver_name)}')">⭐ Rate</button>`:''}
+          ` : (!isAdmin ? `<span class="sub" style="color:#991b1b;font-weight:600">🔒 Locked: Only Admin can control booked info after 30m</span>` : '')}
+          ${isAdmin ? `
+            <button class="btn btn-sm" style="background:#e0e7ff;color:#3730a3" onclick="openEditBookingModal(${b.id})">✏️ Admin Edit Booked Info</button>
+            ${b.status==='pending'?`<button class="btn btn-sm btn-a" onclick="updateBooking(${b.id},'confirmed')">✓ Confirm</button><button class="btn btn-sm btn-d" onclick="updateBooking(${b.id},'rejected')">✗ Reject</button>`:''}
+            ${b.status==='confirmed'?`<button class="btn btn-sm btn-a" onclick="updateBooking(${b.id},'completed')">✓ Complete</button>`:''}
+          ` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+async function updateBooking(id, status) {
+  const res = await api('PUT', `/bookings/${id}/status`, { status });
+  if (res.error) return showToast('❌ ' + res.error);
+  showToast(`Booking ${status}`); loadBookings(); loadHome();
+}
+
+// Admin Edit Booking Modal
+let editBookingCache = null;
+async function openEditBookingModal(id) {
+  if (!isAdmin) return openLoginModal();
+  const [bookings, elders, caregivers] = await Promise.all([api('GET','/bookings'), api('GET','/elders'), api('GET','/caregivers')]);
+  const b = bookings.find(x=>x.id===id); if (!b) return;
+  editBookingCache = b; editingBookingId = id;
+  document.getElementById('editBookingSub').textContent = `Booking #${id} — Admin has full control anytime`;
+  document.getElementById('eb_date').value = b.booking_date || '';
+  document.getElementById('eb_status').value = b.status;
+  document.getElementById('eb_notes').value = b.notes || '';
+  document.getElementById('eb_elder').innerHTML = elders.map(e=>`<option value="${e.id}" ${e.id===b.elder_id?'selected':''}>${esc(e.name)} (${esc(e.location||'')})</option>`).join('');
+  document.getElementById('eb_caregiver').innerHTML = caregivers.map(c=>`<option value="${c.id}" ${c.id===b.caregiver_id?'selected':''}>${esc(c.name)} (${esc(c.location||'')})</option>`).join('');
+  document.getElementById('editBookingModal').classList.remove('hidden');
+}
+function closeEditBookingModal() { document.getElementById('editBookingModal').classList.add('hidden'); editingBookingId = null; }
+async function submitEditBooking() {
+  const payload = {
+    booking_date: document.getElementById('eb_date').value,
+    status: document.getElementById('eb_status').value,
+    notes: document.getElementById('eb_notes').value,
+    elder_id: +document.getElementById('eb_elder').value,
+    caregiver_id: +document.getElementById('eb_caregiver').value
+  };
+  const res = await api('PUT', '/bookings/' + editingBookingId, payload);
+  if (res.error) return showToast('❌ ' + res.error);
+  closeEditBookingModal(); showToast('✓ Booked info updated by Admin'); loadBookings(); loadHome(); loadAdmin();
+}
+
+// Favorites & Search
+async function loadFavorites() {
+  if (!lastElderId) { currentFavorites = new Set(); return; }
+  const favs = await api('GET','/favorites/'+lastElderId);
+  currentFavorites = new Set(favs.map(f=>f.caregiver_id));
+}
+async function toggleFav(cid) {
+  if (!lastElderId) { const elders = await api('GET','/elders'); if (!elders.length) return showToast('Register or select an Elder first'); lastElderId = elders[0].id; await loadFavorites(); }
+  const r = await api('POST','/favorites/toggle',{ elder_id:lastElderId, caregiver_id:cid });
+  if (r.favorited) currentFavorites.add(cid); else currentFavorites.delete(cid);
+  showToast(r.favorited?'❤ Added to favorites':'Removed from favorites'); filterCaregivers();
+}
+async function filterCaregivers() {
+  const q = document.getElementById('searchText').value, skill = document.getElementById('filterSkill').value, min_rating = document.getElementById('filterRating').value;
+  const params = new URLSearchParams();
+  if (q) params.append('q',q); if (skill) params.append('skill',skill); if (min_rating) params.append('min_rating',min_rating);
+  const list = await api('GET','/caregivers/search?'+params.toString());
+  document.getElementById('caregiverList').innerHTML = list.length ? list.map(c=>`
+    <div class="li">
+      <button class="fav ${currentFavorites.has(c.id)?'active':''}" onclick="toggleFav(${c.id})" title="Favorite">${currentFavorites.has(c.id)?'❤':'♡'}</button>
+      <div class="info">
+        <b>${esc(c.name)}</b> · 📍 ${esc(c.location||'—')} · ${c.hourly_rate||'?'} BDT/hr ${c.verified?'· ✓':''}
+        <span style="cursor:pointer" onclick="document.querySelector('.tab[data-tab=matches]').click()">${stars(c.avg_rating)}</span>
+        <span class="sub">${c.avg_rating?`${c.avg_rating.toFixed(1)} (${c.rating_count})`:'no reviews'}</span> ${chips(c.skills)}
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-sm adm" style="background:#e0e7ff;color:#3730a3" onclick="editCaregiver(${c.id})">✏️ Edit</button>
+        <button class="btn btn-sm btn-d adm" onclick="delCaregiver(${c.id})">Delete</button>
+      </div>
+    </div>`).join('') : `<div class="empty">No caregivers match filters.</div>`;
+}
+
+// Home
+async function loadHome() {
+  const [stats, elders] = await Promise.all([api('GET','/stats'), api('GET','/elders')]);
+  if (!lastElderId && elders.length) { lastElderId = elders[0].id; await loadFavorites(); }
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="n">${stats.elders}</div><div class="l">Elders</div></div>
+    <div class="stat"><div class="n">${stats.caregivers}</div><div class="l">Caregivers</div></div>
+    <div class="stat"><div class="n">${stats.bookings}</div><div class="l">Bookings</div></div>
+    <div class="stat"><div class="n">${stats.reviews}</div><div class="l">Reviews</div></div>`;
+  document.getElementById('elderList').innerHTML = elders.length ? elders.map(e=>`
+    <div class="li">
+      <div class="info">
+        <b>${esc(e.name)}</b>, ${e.age||'?'} yrs · Preferred Location: 📍 ${esc(e.location||'—')} ${chips(e.care_needs)}
+        ${e.emergency_contact?` · 🚨 ${esc(e.emergency_contact)} ${esc(e.emergency_phone||'')}`:''}
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-sm adm" style="background:#e0e7ff;color:#3730a3" onclick="editElder(${e.id})">✏️ Edit</button>
+        <button class="btn btn-sm btn-d adm" onclick="delElder(${e.id})">Delete</button>
+      </div>
+    </div>`).join('') : `<div class="empty">No elders yet. Go to Elder Registration to add one.</div>`;
+  await filterCaregivers();
+}
+async function delElder(id) { if(!isAdmin) return openLoginModal(); if(!confirm('Delete elder?')) return; await api('DELETE','/elders/'+id); if(editingElderId===id) cancelElderEdit(); loadHome(); }
+async function delCaregiver(id) { if(!isAdmin) return openLoginModal(); if(!confirm('Delete caregiver?')) return; await api('DELETE','/caregivers/'+id); if(editingCaregiverId===id) cancelCaregiverEdit(); loadHome(); }
+
+// Admin Dashboard
+async function loadAdmin() {
+  const d = await api('GET','/admin/dashboard'), s = d.stats;
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat"><div class="n">${s.elders}</div><div class="l">Elders</div></div>
+    <div class="stat"><div class="n">${s.caregivers}</div><div class="l">Caregivers</div></div>
+    <div class="stat"><div class="n">${s.bookings}</div><div class="l">Bookings (${s.pending} pending)</div></div>
+    <div class="stat"><div class="n">${s.avg_rating?s.avg_rating.toFixed(1):'0.0'}</div><div class="l">Avg Rating</div></div>`;
+  document.getElementById('topCaregivers').innerHTML = d.top_caregivers.map(c=>`
+    <div class="arow"><div><b>${esc(c.name)}</b><div class="sub">📍 ${esc(c.location||'—')} · ${c.hourly_rate||'?'} BDT/hr · ${c.verified?'✓':'unverified'}</div></div>
+    <div style="text-align:right">${stars(c.avg_rating)}<div class="sub">${c.avg_rating?c.avg_rating.toFixed(1):'—'} (${c.rating_count})</div></div></div>`).join('') || '<div class="empty">None</div>';
+  document.getElementById('recentBookings').innerHTML = d.recent_bookings.slice(0,6).map(b=>`
+    <div class="arow"><div><b>${esc(b.elder_name)} → ${esc(b.caregiver_name)}</b><div class="sub">📅 ${esc(b.booking_date)} ${b.locked_for_non_admin?'· 🔒 Admin':'· ⏳ '+b.minutes_left+'m'}</div></div>
+    <span class="st st-${b.status}">${b.status}</span></div>`).join('') || '<div class="empty">None</div>';
+  document.getElementById('recentReviews').innerHTML = d.recent_reviews.slice(0,6).map(r=>`
+    <div class="arow"><div><b>${esc(r.elder_name)}</b> rated <b>${esc(r.caregiver_name)}</b><div class="sub">${r.comment?esc(r.comment):'no comment'}</div></div>
+    <div>${stars(r.rating)}</div></div>`).join('') || '<div class="empty">None</div>';
+}
+
+// Init
+(async () => {
+  updateAdminUI(); updateElderEditUI(); updateCaregiverEditUI();
+  renderNeeds('elderNeeds'); renderNeeds('caregiverSkills');
+  renderLangs('elderLangs'); renderLangs('caregiverLangs');
+  await loadAreas(); await loadHome();
+  setInterval(() => { if (!document.getElementById('bookings').classList.contains('hidden')) loadBookings(); }, 30000);
+})();
+</script>
+</body>
+</html>
