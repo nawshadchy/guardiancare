@@ -1,0 +1,4 @@
+node_modules/
+guardiancare.db
+*.log
+.DS_Store
